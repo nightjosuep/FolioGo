@@ -1,5 +1,5 @@
 # Stockia 📦⚡
-
+Integrantes: Emily Balarezo y Josué Peralta
 Aplicación móvil de gestión operativa, órdenes de servicio e inventario inteligente diseñada para talleres locales, comercios y microemprendimientos.
 
 **Stockia** implementa el enfoque de **IA Invisible**: en lugar de interfaces conversacionales o botones de *"Preguntar a la IA"*, el sistema trabaja en segundo plano para autocompletar órdenes, estimar tiempos de entrega y priorizar el inventario según los días reales de duración de cada insumo.

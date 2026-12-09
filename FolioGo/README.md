@@ -1,56 +1,65 @@
-# Welcome to your Expo app 👋
+# Stockia 📦⚡
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil de gestión operativa, órdenes de servicio e inventario inteligente diseñada para talleres locales, comercios y microemprendimientos.
 
-## Get started
+**Stockia** implementa el enfoque de **IA Invisible**: en lugar de interfaces conversacionales o botones de *"Preguntar a la IA"*, el sistema trabaja en segundo plano para autocompletar órdenes, estimar tiempos de entrega y priorizar el inventario según los días reales de duración de cada insumo.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## ✨ Características Principales
 
-2. Start the app
+* **Autocompletado silencioso de órdenes:** Al ingresar una descripción breve del trabajo o pedido, el sistema infiere y rellena automáticamente la **categoría**, el **repuesto probable** y los **días estimados de entrega** directamente en el formulario.
+* **Inventario ordenado por urgencia real:** Calcula los **días de vida restantes** de cada insumo según el ritmo real de consumo y ordena la lista priorizando los productos en riesgo de quiebre.
+* **Borrador automático de reposición:** Agrupa los insumos críticos y genera una lista sugerida de compra lista para confirmar en un solo paso.
+* **Respaldo sin conexión (Fallback):** Si no hay acceso a internet o falla la API, el sistema aplica reglas estadísticas locales para garantizar continuidad operativa.
+* **Tema claro y oscuro:** Interfaz adaptable mediante NativeWind.
 
-   ```bash
-   npx expo start
-   ```
+---
 
-In the output, you'll find options to open the app in a
+## 🛠️ Stack Tecnológico
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+* **Framework:** Expo + React Native + TypeScript
+* **Navegación:** Expo Router (`Drawer` + `Bottom Tabs`)
+* **Estilos:** NativeWind (Tailwind CSS para React Native)
+* **Formularios y Validación:** React Hook Form + Zod
+* **Gestión de Estado:** React `useState` + Custom Hooks
+* **Inteligencia Artificial:** Google Gemini API (`@google/genai` vía Google AI Studio)
+* **Compilación:** EAS Build (`preview` APK)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
+## 📁 Estructura del Proyecto (Horizontal Slicing)
 
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```text
+stockia/
+├── app/
+│   ├── _layout.tsx                  # Stack raíz (proveedor de tema y navegación general)
+│   └── (drawer)/                    # Grupo Drawer (Menú lateral)
+│       ├── _layout.tsx              # Configuración del Drawer (acceso a Tabs y Ajustes)
+│       ├── (tabs)/                  # Grupo Tabs (Barra inferior)
+│       │   ├── _layout.tsx          # Configuración de las pestañas inferiores
+│       │   ├── index.tsx            # Pantalla 1: Hoy / Registrar orden (autocompletado IA)
+│       │   ├── orders.tsx           # Pantalla 2: Órdenes (listado, estados y tiempos)
+│       │   └── inventory.tsx        # Pantalla 3: Inventario (urgencia y pedido sugerido)
+│       └── settings.tsx             # Pantalla 4: Perfil / Ajustes del negocio y respaldo IA
+├── src/
+│   ├── types/
+│   │   └── stockia.ts               # Interfaces tipadas (Order, Product, AISuggestion, Props)
+│   ├── schemas/
+│   │   └── orderSchema.ts           # Esquemas de validación Zod para formularios y salida IA
+│   ├── data/
+│   │   └── initialData.ts           # Catálogo e historial inicial local de órdenes e insumos
+│   ├── services/
+│   │   └── geminiService.ts         # Conexión con @google/genai (AI Studio) + reglas fallback
+│   ├── hooks/
+│   │   └── useStockia.ts            # Custom hook con useState, React Hook Form + Zod e IA
+│   └── components/
+│       ├── ThemedView.tsx           # Contenedor adaptado a modo claro/oscuro (NativeWind)
+│       ├── ThemedText.tsx           # Texto adaptado a modo claro/oscuro
+│       ├── OrderForm.tsx            # Formulario con React Hook Form + Zod y campos pre-llenados
+│       ├── OrderCard.tsx            # Tarjeta interactiva de orden con tiempo estimado
+│       ├── InventoryCard.tsx        # Tarjeta de insumo ordenada por días restantes de stock
+│       └── MenuItem.tsx             # Ítem reutilizable para menú lateral y ajustes
+├── global.css                       # Directivas de Tailwind / NativeWind
+├── tailwind.config.js               # Configuración de NativeWind (darkMode: "class")
+└── eas.json                         # Configuración para generar el APK (perfil preview)

@@ -1,0 +1,17 @@
+export const colors = {
+  background: "#F5F7F2",
+  surface: "#FFFFFF",
+  ink: "#17231D",
+  muted: "#77827B",
+  line: "#E8ECE6",
+  green: "#207A55",
+  greenDark: "#15563B",
+  greenSoft: "#E7F3EA",
+  lime: "#C9EE71",
+  amber: "#A66A12",
+  amberSoft: "#FFF2D8",
+  red: "#B8413B",
+  redSoft: "#FCE9E6",
+  blue: "#4675A6",
+  blueSoft: "#EAF1F8",
+} as const;

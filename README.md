@@ -69,14 +69,16 @@ server/
 
 1. Revoca cualquier clave que se haya compartido en un chat o que haya estado
    dentro del bundle móvil y genera una nueva en Google AI Studio.
-2. Copia `.env.example` como `.env` y guarda la clave nueva en `GEMINI_API_KEY`.
-   Esta variable no lleva el prefijo `EXPO_PUBLIC_`.
-3. En una terminal, inicia el backend con `npm run backend`.
-4. En otra terminal, inicia Expo con `npx expo start`.
+2. Copia `gemini.env.example` a `gemini.env` y guarda la clave solo en
+   `gemini.env`; nunca pongas una clave real en la plantilla.
+3. Configura `.env` desde `.env.example`. Contiene el puerto del backend y la URL
+   pública que Expo necesita, pero no la clave de Gemini.
+4. En una terminal, inicia el backend con `npm run backend`.
+5. En otra terminal, inicia Expo con `npx expo start`.
 
 La app solo conoce `EXPO_PUBLIC_STOCKIA_API_URL`, que es una URL pública; la clave
-Gemini se lee exclusivamente en el servidor. `.env` está excluido de Git y
-`.env.example` solo contiene un marcador, nunca una clave real.
+Gemini se lee exclusivamente en el servidor desde `gemini.env`. `.env` y
+`gemini.env` están excluidos de Git.
 
 Para un emulador Android, configura `EXPO_PUBLIC_STOCKIA_API_URL` como
 `http://10.0.2.2:3001`. En un teléfono físico, usa la IP local de tu computadora

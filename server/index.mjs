@@ -10,6 +10,7 @@ const projectRoot = path.resolve(
   '..'
 );
 dotenv.config({ path: path.join(projectRoot, '.env') });
+dotenv.config({ path: path.join(projectRoot, 'gemini.env') });
 
 const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) {
@@ -33,7 +34,13 @@ const allowedOrigins = new Set(
     .map((origin) => origin.trim())
     .filter(Boolean)
 );
-const ai = new GoogleGenAI({ apiKey });
+const ai = new GoogleGenAI({
+  apiKey,
+  httpOptions: {
+    timeout: 30_000,
+    retryOptions: { attempts: 1 },
+  },
+});
 const requestSchema = z.object({
   description: z.string().trim().min(4).max(500),
 });
@@ -108,16 +115,22 @@ function isRateLimited(clientAddress) {
 }
 
 async function createSuggestion(description) {
-  const response = await ai.interactions.create({
-    model: 'gemini-3.8-flash',
-    system_instruction:
-      'Eres un asistente silencioso para talleres locales. Clasifica la descripción de una orden y sugiere un repuesto probable y un tiempo estimado. Responde los valores en español y únicamente un objeto JSON con las claves category, suggestedPart y estimatedDays. No inventes detalles fuera de la descripción; usa "Diagnóstico general", "Revisión de componentes" y "2 días" si no puedes inferirlos.',
-    input: description,
-    generation_config: {
-      temperature: 0.2,
-      max_output_tokens: 256,
+  const response = await ai.interactions.create(
+    {
+      model: 'gemini-3.8-flash',
+      system_instruction:
+        'Eres un asistente silencioso para talleres locales. Clasifica la descripción de una orden y sugiere un repuesto probable y un tiempo estimado. Responde los valores en español y únicamente un objeto JSON con las claves category, suggestedPart y estimatedDays. No inventes detalles fuera de la descripción; usa "Diagnóstico general", "Revisión de componentes" y "2 días" si no puedes inferirlos.',
+      input: description,
+      generation_config: {
+        temperature: 0.2,
+        max_output_tokens: 256,
+      },
     },
-  });
+    {
+      timeout_ms: 30_000,
+      retries: { strategy: 'none' },
+    }
+  );
 
   const responseText = response.output_text?.trim() ?? '';
   const jsonStart = responseText.indexOf('{');
@@ -189,9 +202,16 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    const providerStatus =
+      typeof error === 'object' &&
+      error !== null &&
+      'status' in error &&
+      typeof error.status === 'number'
+        ? ` HTTP ${error.status}`
+        : '';
     console.error(
       'Falló la solicitud de sugerencia:',
-      error instanceof Error ? error.name : 'Error desconocido'
+      `${error instanceof Error ? error.name : 'Error desconocido'}${providerStatus}`
     );
     sendJson(response, 502, { error: 'No se pudo generar la sugerencia.' });
   }

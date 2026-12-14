@@ -1,56 +1,98 @@
-# Welcome to your Expo app 👋
+# Stockia
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Integrantes: Emily Balarezo y Josué Peralta
 
-## Get started
+Aplicación móvil para gestionar órdenes de servicio e inventario en talleres y
+microemprendimientos. Stockia usa **IA invisible**: completa datos de una orden
+en segundo plano y prioriza insumos según consumo y plazo de reposición, sin
+agregar una pantalla de chat.
 
-1. Install dependencies
+## Funciones
 
-   ```bash
-   npm install
-   ```
+- Autocompleta categoría, repuesto probable y tiempo estimado a partir de una
+  descripción breve.
+- Si Gemini no está configurado o no responde, usa reglas locales y permite
+  seguir registrando órdenes.
+- Ordena productos por días estimados hasta agotarse y los compara con su plazo
+  de reposición.
+- Prepara un borrador de compra para los productos críticos y permite aplicarlo
+  al inventario.
+- Mantiene las órdenes e inventario compartidos entre pantallas durante la
+  sesión de la app.
 
-2. Start the app
+## Tecnologías
 
-   ```bash
-   npx expo start
-   ```
+- Expo SDK 58, React Native y TypeScript.
+- Expo Router con grupos Drawer y Bottom Tabs.
+- React Hook Form y Zod.
+- React Context, `useState` y custom hooks para el estado compartido.
+- React Native `StyleSheet` para los estilos.
+- `@google/genai` y `dotenv` en un backend Node separado de la app móvil.
+- Las reglas locales son el respaldo si el backend no responde.
 
-In the output, you'll find options to open the app in a
+## Estructura
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+src/
+├── app/
+│   ├── _layout.tsx
+│   └── (drawer)/
+│       ├── _layout.tsx
+│       ├── (tabs)/
+│       │   ├── _layout.tsx
+│       │   ├── index.tsx
+│       │   ├── orders.tsx
+│       │   └── inventory.tsx
+│       └── settings.tsx
+├── components/
+│   ├── InventoryCard.tsx
+│   ├── OrderCard.tsx
+│   ├── OrderForm.tsx
+│   └── ...
+├── constants/
+│   ├── Colors.ts
+│   └── theme.ts
+├── data/initialData.ts
+├── hooks/useStockia.ts
+├── providers/StockiaProvider.tsx
+├── schemas/orderSchema.ts
+├── services/
+│   ├── geminiService.ts
+│   └── inventoryService.ts
+├── styles/global-styles.ts
+└── types/stockia.ts
+server/
+└── index.mjs
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Gemini mediante backend
 
-### Other setup steps
+1. Revoca cualquier clave que se haya compartido en un chat o que haya estado
+   dentro del bundle móvil y genera una nueva en Google AI Studio.
+2. Copia `.env.example` como `.env` y guarda la clave nueva en `GEMINI_API_KEY`.
+   Esta variable no lleva el prefijo `EXPO_PUBLIC_`.
+3. En una terminal, inicia el backend con `npm run backend`.
+4. En otra terminal, inicia Expo con `npx expo start`.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+La app solo conoce `EXPO_PUBLIC_STOCKIA_API_URL`, que es una URL pública; la clave
+Gemini se lee exclusivamente en el servidor. `.env` está excluido de Git y
+`.env.example` solo contiene un marcador, nunca una clave real.
 
-## Learn more
+Para un emulador Android, configura `EXPO_PUBLIC_STOCKIA_API_URL` como
+`http://10.0.2.2:3001`. En un teléfono físico, usa la IP local de tu computadora
+y deja `HOST=0.0.0.0`; ambos dispositivos deben estar en la misma red.
 
-To learn more about developing your project with Expo, look at the following resources:
+El backend limita el tamaño de las solicitudes, los orígenes web y las
+solicitudes por IP. Estos controles no sustituyen autenticación ni cuotas de
+producción: despliega detrás de un proveedor/backend con autenticación y límites
+de uso antes de publicarlo en Internet. Si el backend no está disponible, Stockia
+continúa con las reglas locales.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Comandos
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `npx expo start` inicia el servidor de desarrollo.
+- `npm run backend` inicia el backend privado de desarrollo.
+- `npx expo lint` ejecuta ESLint.
+- `npx tsc --noEmit` ejecuta el chequeo de TypeScript.
+- `npx eas-cli build --platform android --profile preview` genera el APK de
+  pruebas.
